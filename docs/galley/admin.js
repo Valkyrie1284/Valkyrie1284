@@ -1,5 +1,5 @@
 'use strict';
-const API = 'https://mbqizwojhfwxpgkbayhr.supabase.co/functions/v1/galley-api';
+const API = 'https://iris.go.altare.global/api/galley-api';
 const KEY = 'galley-admin-session-v1';
 const $ = id => document.getElementById(id);
 const TYPES = {game:'游戏',film:'电影',series:'剧集'};
