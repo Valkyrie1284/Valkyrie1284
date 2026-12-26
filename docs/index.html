@@ -1,22 +1,29 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
-<title>DarkRoom</title>
+<!doctype html><html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>DarkRoom</title>
 <style>
-body{margin:0;background:#050505;color:#9fe8b1;font-family:ui-monospace,Menlo,monospace;display:grid;place-items:center;min-height:100vh}
-.box{text-align:center;padding:24px}.pink{color:#ff7eb6}.bits{letter-spacing:.35em;font-size:14px;opacity:.85}
-h1{font-size:42px;letter-spacing:.2em;margin:18px 0 6px;color:#e8ffe8}
-a{display:inline-block;margin-top:28px;color:#050505;background:#9fe8b1;padding:12px 28px;border-radius:999px;text-decoration:none;font-weight:700}
-a:hover{background:#ff7eb6}.sub{opacity:.65}
-</style>
-</head>
-<body><div class="box">
-<div class="bits">01001001 01010010 01001001 01010011</div>
-<h1>DARK<span class="pink">ROOM</span></h1>
-<div class="sub">门后面有房间。画廊在里面。</div>
-<a href="https://iris.go.altare.global/">推门进去 · 1</a>
-</div></body>
-</html>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#030303;color:#cfd8cf;
+font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden}
+a{color:inherit;text-decoration:none}
+.vignette{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 0 34%,rgba(0,0,0,.92) 78%);pointer-events:none}
+.grain{position:fixed;inset:0;opacity:.05;background-image:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);pointer-events:none}
+
+.stage{height:100%;display:grid;place-items:center;perspective:900px}
+.doorwrap{position:relative;width:min(300px,62vw);aspect-ratio:1/2.15}
+.door{position:absolute;inset:0;background:linear-gradient(90deg,#0a0a0a,#151515 55%,#080808);
+border:1px solid #2a2a2a;box-shadow:0 0 90px rgba(0,0,0,.9),inset 0 0 60px #000;
+transform-origin:left center;transition:transform 1.6s cubic-bezier(.6,0,.2,1)}
+.doorwrap:hover .door,.doorwrap:focus-within .door{transform:rotateY(-58deg)}
+.behind{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,rgba(255,110,170,.28),rgba(20,40,26,.65) 55%,#000 90%)}
+.knob{position:absolute;right:22px;top:52%;width:11px;height:11px;border-radius:50%;
+background:radial-gradient(circle at 35% 35%,#ffd7e8,#ff6eaa 60%,#5c1732);box-shadow:0 0 18px rgba(255,110,170,.8)}
+.bits{position:absolute;left:50%;transform:translateX(-50%);bottom:-64px;white-space:nowrap;
+letter-spacing:.5em;font-size:12px;color:#5f7a66}
+.bits b{color:#ff8fbc;font-weight:400}
+.enter{position:absolute;inset:0;z-index:3}
+</style></head><body>
+<div class="stage"><div class="doorwrap">
+<div class="behind"></div><div class="door"><div class="knob"></div></div>
+<a class="enter" href="https://iris.go.altare.global/hall/" aria-label="1"></a>
+<div class="bits">0 0 0 <b>1</b> 0 0 0</div>
+</div></div><div class="vignette"></div><div class="grain"></div>
+</body></html>
