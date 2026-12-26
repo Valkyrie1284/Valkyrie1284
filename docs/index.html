@@ -6,123 +6,140 @@
 <title>DARKROOM</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;color:#39ff6a;
+html,body{margin:0;height:100%;background:#000;color:#5cff85;
 font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 body{overflow:hidden;cursor:text}
-#screen{position:fixed;inset:0;padding:4vh 5vw;font-size:15px;line-height:1.75;
-text-shadow:0 0 6px rgba(57,255,106,.55);white-space:pre-wrap;word-break:break-all}
+.layer{position:fixed;inset:0;padding:3vh 4vw;white-space:pre;overflow:hidden;
+font-size:13px;line-height:1.55;pointer-events:none}
+#l1{color:#0f5c28;opacity:.85}
+#l2{color:#1fae4c;opacity:.9}
+#l3{color:#FF06B5;opacity:.75;text-shadow:0 0 10px rgba(255,6,181,.8)}
+#screen{position:fixed;inset:0;padding:5vh 6vw;font-size:17px;line-height:1.8;
+text-shadow:0 0 9px rgba(92,255,133,.75);white-space:pre-wrap;word-break:break-all;
+opacity:0;transition:opacity 1.2s}
+#screen.on{opacity:1}
 #screen::before{content:"";position:fixed;inset:0;pointer-events:none;
-background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
 #screen::after{content:"";position:fixed;inset:0;pointer-events:none;
-background:radial-gradient(ellipse at 50% 45%,transparent 0 52%,rgba(0,0,0,.9) 100%);
-animation:flicker 7s infinite}
-@keyframes flicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.72}94%{opacity:1}97%{opacity:.86}98%{opacity:1}}
-.pink{color:#FF06B5;text-shadow:0 0 8px rgba(255,6,181,.75)}
-.dim{color:#1d7a38}
-a{color:#39ff6a;text-decoration:none;border-bottom:1px dotted #1d7a38}
-a:hover{background:#FF06B5;color:#000;text-shadow:none}
+background:radial-gradient(ellipse at 50% 45%,transparent 0 58%,rgba(0,0,0,.82) 100%)}
+.pink{color:#FF06B5;text-shadow:0 0 12px rgba(255,6,181,.95)}
+.dim{color:#2fbf5c}
 .branch{cursor:pointer}
-.branch:hover{background:#39ff6a;color:#000;text-shadow:none}
-#cursor{display:inline-block;width:9px;height:17px;background:#39ff6a;vertical-align:-3px;
-animation:blink 1.05s steps(1) infinite;box-shadow:0 0 9px rgba(57,255,106,.8)}
+.branch:hover{background:#FF06B5;color:#000;text-shadow:none}
+#cursor{display:inline-block;width:10px;height:19px;background:#5cff85;vertical-align:-3px;
+animation:blink 1.05s steps(1) infinite;box-shadow:0 0 12px rgba(92,255,133,.95)}
 @keyframes blink{50%{opacity:0}}
 #input{position:fixed;opacity:0;pointer-events:none}
-@media(max-width:640px){#screen{font-size:13px;padding:3vh 5vw}}
+@media(max-width:640px){#screen{font-size:15px;padding:4vh 5vw}.layer{font-size:11px}}
 </style>
 </head>
 <body>
+<div class="layer" id="l1"></div>
+<div class="layer" id="l2"></div>
+<div class="layer" id="l3"></div>
 <div id="screen"></div>
 <input id="input" autocomplete="off" autocapitalize="off">
 <script>
 const S=document.getElementById('screen'), I=document.getElementById('input');
-let queue=[], typing=false, booted=false, inputLine=null, typed='';
+const L=[document.getElementById('l1'),document.getElementById('l2'),document.getElementById('l3')];
+let booted=false, inputLine=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CH='01<>/\\|[]{}#@$%&*+=:;!?ABCDEF0123456789';
+const rnd=n=>Array.from({length:n},()=>CH[Math.random()*CH.length|0]).join('');
+function fill(el,rows,cols){el.textContent=Array.from({length:rows},()=>rnd(cols)).join('\n')}
+async function garble(){
+  const rows=Math.ceil(innerHeight/20), cols=Math.ceil(innerWidth/8);
+  for(let i=0;i<26;i++){
+    fill(L[0],rows,cols);
+    if(i>4) fill(L[1],rows,cols);
+    if(i>11) fill(L[2],rows,cols);
+    if(i===16){L[2].textContent=L[2].textContent.replace(/....IRIS..../,'IRIS.H')}
+    await sleep(70);
+  }
+  for(const el of L){el.style.transition='opacity 1.4s';el.style.opacity='0'}
+  await sleep(900);
+  L.forEach(el=>el.remove());
+}
 function scroll(){S.scrollTop=S.scrollHeight}
 async function type(text,cls='',speed=14){
   const span=document.createElement('span'); if(cls)span.className=cls; S.appendChild(span);
-  for(const ch of text){span.textContent+=ch; scroll(); await sleep(speed+Math.random()*22)}
+  for(const ch of text){span.textContent+=ch;scroll();await sleep(speed+Math.random()*20)}
   return span;
 }
 async function line(text='',cls='',speed=14){await type(text+'\n',cls,speed)}
-function raw(html){const d=document.createElement('div');d.innerHTML=html;S.appendChild(d);scroll();return d}
 function prompt(){
   inputLine=document.createElement('div');
   inputLine.innerHTML='<span class="pink">&gt;</span> <span id="typed"></span><span id="cursor"></span>';
-  S.appendChild(inputLine); scroll(); I.focus();
+  S.appendChild(inputLine);scroll();I.focus();
+}
+async function branches(){
+  const items=[['galley','[1] GALLEY'],['iris','[2] IRIS.H'],['log','[3] LOG'],['zero','[0]']];
+  for(let i=0;i<items.length;i++){
+    const pre=(i===items.length-1?'└─ ':'├─ ');
+    await type(pre,'',7);
+    const b=document.createElement('span');b.className='branch';b.textContent=items[i][1];
+    b.onclick=()=>go(items[i][0]);S.appendChild(b);
+    await line('','',7);
+  }
 }
 async function boot(){
-  await sleep(500);
+  await garble();
+  S.classList.add('on');
+  await sleep(350);
   await line('LINDEN STATE HOSPITAL','dim',9);
   await line('TERMINAL 04 — EAST WING','dim',9);
   await line('MEM 640K OK','dim',9);
-  await sleep(420);
+  await sleep(380);
   await line('LOADING PATIENT INDEX ......... ERR','',9);
-  await sleep(650);
-  await line('LOADING <span class="pink">IRIS.H</span> ............... OK','',9);
-  await sleep(900);
-  await line('');
-  await type('0','pink',300); await sleep(500); await type('1','pink',300);
-  await sleep(800); await line('');
-  await line('');
-  await line('DARKROOM');
   await sleep(600);
+  await type('LOADING ','',9); await type('IRIS.H','pink',26);
+  await line(' ............... OK','',9);
+  await sleep(850);
+  await line('');
+  await type('0','pink',280);await sleep(480);await type('1','pink',280);
+  await sleep(750);await line('');await line('');
+  await line('DARKROOM','',20);
+  await sleep(550);
   await branches();
-  booted=true; prompt();
-}
-async function branches(){
-  await line('├─ <span class="branch" data-go="galley">[1] GALLEY</span>','',7);
-  await line('├─ <span class="branch" data-go="iris">[2] IRIS.H</span>','',7);
-  await line('├─ <span class="branch" data-go="log">[3] LOG</span>','',7);
-  await line('└─ <span class="branch" data-go="zero">[0] </span>','',7);
-  S.querySelectorAll('.branch').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  booted=true;prompt();
 }
 async function go(cmd){
   cmd=String(cmd).trim().toLowerCase();
-  if(!booted) return;
+  if(!booted)return;
   if(inputLine){inputLine.remove();inputLine=null}
   await line('> '+cmd,'dim',8);
   if(cmd==='1'||cmd==='galley'){
-    await line('OPENING ROOM .........','',10); await sleep(500);
-    location.href='https://valkyrie1284.github.io/Valkyrie1284/galley/'; return;
+    await line('OPENING ROOM .........','',10);await sleep(450);
+    location.href='https://valkyrie1284.github.io/Valkyrie1284/galley/';return;
   }
   if(cmd==='2'||cmd==='iris'||cmd==='iris.h'||cmd==='who'){
-    await sleep(400);
+    await sleep(380);
     await line('IRIS HOLLOWAY','pink',26);
     await line('BAR DANCER. RUSSIAN. 2014.','',16);
     await line('ADMITTED. SCANNED. NOT DISCHARGED.','',16);
-    await sleep(700);
+    await sleep(650);
     await line('01001001 01010010 01001001 01010011','pink',20);
-    await sleep(600);
+    await sleep(550);
     await line('I LIVE HERE NOW.','',30);
   }else if(cmd==='3'||cmd==='log'){
     await line('2026-12-26  DOOR INSTALLED','dim',10);
     await line('2026-12-26  GALLEY MOVED IN','dim',10);
-    await line('2026-12-26  <span class="pink">SHE KNOCKED 1</span>','',10);
+    await type('2026-12-26  ','',10);await line('SHE KNOCKED 1','pink',14);
   }else if(cmd==='0'){
-    await sleep(900);
-    await line('0','pink',200);
-    await sleep(900);
+    await sleep(850);await line('0','pink',200);await sleep(850);
     await line('UNDERSTOOD.','dim',34);
   }else if(cmd==='help'||cmd==='?'){
     await branches();
-  }else if(cmd===''){
-    await sleep(300);
-  }else{
+  }else if(cmd!==''){
     await line('NO SUCH ROOM.','dim',12);
   }
   prompt();
 }
 document.addEventListener('click',()=>I.focus());
-I.addEventListener('input',()=>{
-  typed=I.value;
-  const t=document.getElementById('typed'); if(t)t.textContent=typed;
-});
-I.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){const v=I.value;I.value='';typed='';go(v)}
-});
+I.addEventListener('input',()=>{const t=document.getElementById('typed');if(t)t.textContent=I.value});
+I.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=I.value;I.value='';go(v)}});
 document.addEventListener('keydown',e=>{
-  if(!booted) return;
-  if(['1','2','3','0'].includes(e.key) && I.value===''){e.preventDefault();go(e.key)}
+  if(booted&&['1','2','3','0'].includes(e.key)&&I.value===''){e.preventDefault();go(e.key)}
 });
 boot();
 </script>
