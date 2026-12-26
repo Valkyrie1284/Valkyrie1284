@@ -20,7 +20,7 @@ button,input,select{font:inherit}.shell{max-width:1240px;margin:auto;padding:24p
 <div class="toolbar"><div class="shell"><input id="q" class="search" placeholder="搜索……"><select id="sort" class="sort"><option value="experienced-desc">接触时间：新 → 旧</option><option value="experienced-asc">接触时间：旧 → 新</option><option value="name">名称 A → Z</option><option value="rating">评分：高 → 低</option></select><button class="chip active" data-f="all">全部</button><button class="chip" data-f="game">游戏</button><button class="chip" data-f="film">电影</button><button class="chip" data-f="series">剧集</button></div></div>
 <main class="shell"><div id="list"><div class="empty">正在读取 Galley…</div></div></main>
 <script>
-const API="https://mbqizwojhfwxpgkbayhr.supabase.co/functions/v1/galley-api";
+const API="https://iris.go.altare.global/api/galley-api";
 const TYPES={game:'游戏',film:'电影',series:'剧集'};
 let items=[],filter='all',sort='experienced-desc';
 const $=s=>document.querySelector(s);
